@@ -82,3 +82,25 @@ def test_asset_info_cached_only_when_complete():
         assert MarketDataService.get_asset_info("MSFT")["name"] == "Microsoft Corporation"
 
     assert yf_ticker.call_count == 2
+
+
+def test_fetching_does_not_swap_process_streams():
+    # Regresja: contextlib.redirect_stdout/stderr podmienia strumień dla całego procesu, a notowania
+    # i metadane pobierane są równolegle w dwóch wątkach – przeplot potrafił zostawić sys.stdout jako StringIO
+    import sys
+    stdout, stderr = sys.stdout, sys.stderr
+    seen = []
+
+    def history(**_kwargs):
+        seen.append(sys.stdout is stdout and sys.stderr is stderr)
+        return _history_frame()
+
+    ticker = MagicMock()
+    ticker.history.side_effect = history
+    type(ticker).info = property(lambda self: seen.append(sys.stdout is stdout and sys.stderr is stderr) or {"symbol": "MSFT"})
+    with patch("app.services.market_data.yf.Ticker", return_value=ticker):
+        MarketDataService.get_historical_data("MSFT")
+        MarketDataService.get_asset_info("MSFT")
+
+    assert seen == [True, True]
+    assert sys.stdout is stdout and sys.stderr is stderr

@@ -3,12 +3,13 @@ from app.utils.ttl_cache import TTLCache
 import yfinance as yf
 import pandas as pd
 from typing import List, Dict, Any
-import io
-import contextlib
 import logging
 
 logger = logging.getLogger(__name__)
-# yfinance loguje nieznane symbole jako ERROR – to oczekiwany przypadek (404), nie błąd aplikacji
+# yfinance loguje nieznane symbole jako ERROR – to oczekiwany przypadek (404), nie błąd aplikacji.
+# Wyciszamy go przez logger, a nie przez contextlib.redirect_stdout/stderr: przekierowanie podmienia
+# strumień dla całego procesu i przy równoległym pobieraniu notowań i metadanych (dwa wątki)
+# mogło na stałe zostawić sys.stdout podmieniony na StringIO.
 logging.getLogger("yfinance").setLevel(logging.CRITICAL)
 
 # Cache odpowiedzi Yahoo Finance: mniej zapytań (Yahoo ogranicza ich liczbę) i szybsze ponowne wyszukiwania.
@@ -35,9 +36,7 @@ class MarketDataService:
             return cached
 
         try:
-            # Obiekt tickera yfinance i pobranie z wyciszeniem wyjścia
-            with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
-                df = yf.Ticker(ticker).history(period=period, interval=interval)
+            df = yf.Ticker(ticker).history(period=period, interval=interval)
         except Exception as e:
             logger.exception("Błąd pobierania danych historycznych dla %s", ticker)
             raise MarketDataError(str(e)) from e
@@ -78,8 +77,7 @@ class MarketDataService:
             return cached
 
         try:
-            with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
-                info = yf.Ticker(ticker).info or {}
+            info = yf.Ticker(ticker).info or {}
         except Exception:
             logger.warning("Nie udało się pobrać metadanych dla %s", ticker, exc_info=True)
             info = {}
