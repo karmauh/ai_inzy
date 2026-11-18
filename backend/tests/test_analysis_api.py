@@ -160,3 +160,74 @@ def test_analysis_settings_are_passed_to_assessment(mock_generate, request_paylo
 
     assert mock_generate.call_args_list[0].args[3] == {"model_type": "lof", "mode": "batch", "contamination": 0.1}
     assert mock_generate.call_args_list[1].args[3] == {"model_type": "ocsvm", "mode": "batch", "contamination": 0.02}
+
+
+@pytest.mark.parametrize("missing", ["open", "high", "low", "close", "volume"])
+def test_analyze_rejects_rows_without_ohlcv(request_payload, missing):
+    # Wcześniej brak kolumny kończył się KeyError w build_features i odpowiedzią 500
+    for row in request_payload["data"]:
+        del row[missing]
+    response = client.post("/api/v1/analyze", json=request_payload)
+
+    assert response.status_code == 422
+    assert missing in str(response.json()["detail"])
+
+
+def test_evaluate_rejects_rows_without_ohlcv(request_payload):
+    data = [{"date": row["date"], "close": row["close"]} for row in request_payload["data"]]
+    response = client.post("/api/v1/evaluation/evaluate", json={"data": data})
+
+    assert response.status_code == 422
+
+
+def test_analyze_rejects_too_many_rows(request_payload):
+    from app.schemas import MAX_DATA_POINTS
+    request_payload["data"] = request_payload["data"][:1] * (MAX_DATA_POINTS + 1)
+    response = client.post("/api/v1/analyze", json=request_payload)
+
+    assert response.status_code == 422
+
+
+@patch('app.services.llm_service.LLMService.generate_assessment')
+def test_analyze_passes_extra_columns_through(mock_generate, request_payload):
+    mock_generate.return_value = {"sentiment": "Neutral", "recommendation": "Hold", "summary": "ok", "confidence": "Low"}
+    response = client.post("/api/v1/analyze", json=request_payload)
+
+    assert response.status_code == 200
+    first = response.json()["results"][0]
+    assert first["date"] == "2026-04-01" and first["macd"] == 0.1
+
+
+EXPLANATION = [{"feature": "volume_ratio", "value": 4.02, "typical": 1.0, "z": 8.7}]
+
+
+def test_export_csv_endpoint_formats_explanation():
+    rows = [{"date": "2026-04-01", "close": 100.0, "is_anomaly": True, "explanation": EXPLANATION},
+            {"date": "2026-04-02", "close": 101.0, "is_anomaly": False, "explanation": None}]
+    response = client.post("/api/v1/export/csv", json=rows)
+
+    assert response.status_code == 200
+    assert response.headers["content-type"].startswith("text/csv")
+    assert "volume_ratio=4.02 (z=+8.7)" in response.text
+
+
+@pytest.mark.parametrize("explanation", [[{"feature": "volume_ratio", "value": None, "z": 1.0}], "oops"])
+def test_export_rejects_malformed_explanation(explanation):
+    # Wcześniej błędne wyjaśnienie kończyło się TypeError/KeyError w ExportService i odpowiedzią 500
+    rows = [{"date": "2026-04-01", "close": 100.0, "explanation": explanation}]
+
+    assert client.post("/api/v1/export/csv", json=rows).status_code == 422
+    assert client.post("/api/v1/export/pdf", json={"data": rows}).status_code == 422
+
+
+def test_export_pdf_endpoint_returns_pdf():
+    rows = [{"date": f"2026-04-{i:02d}", "close": 100.0 + i, "rsi": 50.0, "anomaly_score": 0.1,
+             "is_anomaly": i == 3, "signal": "Hold", "explanation": EXPLANATION if i == 3 else None} for i in range(1, 8)]
+    response = client.post("/api/v1/export/pdf", json={
+        "data": rows, "assessment": {"summary": "Test", "recommendation": "Hold"},
+        "ticker_info": {"symbol": "TEST"}, "language": "en", "model_type": "lof", "mode": "batch", "contamination": 0.05,
+    })
+
+    assert response.status_code == 200
+    assert response.headers["content-type"] == "application/pdf"
+    assert response.content.startswith(b"%PDF")
