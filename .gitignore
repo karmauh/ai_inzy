@@ -31,3 +31,8 @@ frontend/.env
 # OS
 .DS_Store
 Thumbs.db
+
+# Coverage (pytest-cov)
+.coverage
+.coverage.*
+htmlcov/
