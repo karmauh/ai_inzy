@@ -30,6 +30,8 @@ const Dashboard = () => {
     const [analysisResults, setAnalysisResults] = useState(null);
     const [assessments, setAssessments] = useState({});
     const [loadingAnalysis, setLoadingAnalysis] = useState(false);
+    // Osobny stan dla samej oceny AI (po zmianie języka) – nie blokuje ustawień ani ponownej analizy
+    const [loadingAssessment, setLoadingAssessment] = useState(false);
     const assessment = assessments[language] || null;
     
     // Stany dla Benchmarku Modeli
@@ -49,12 +51,14 @@ const Dashboard = () => {
     const [symbol, setSymbol] = useState(null);
     const settingsDirty = SETTINGS_KEYS.some((key) => draft[key] !== settings[key]);
 
-    // Po zmianie języka generujemy tylko brakującą ocenę AI (bez ponownego uruchamiania modelu ML)
+    // Po zmianie języka generujemy tylko brakującą ocenę AI (bez ponownego uruchamiania modelu ML).
+    // Efekt uruchamia się też po zakończeniu analizy – jeśli język zmieniono w jej trakcie, ocena
+    // w nowym języku zostanie dociągnięta. Odpowiedź dla nieaktualnego języka lub wyników jest odrzucana.
     useEffect(() => {
         if (!analysisResults || assessments[language] || loadingAnalysis) return;
 
         let cancelled = false;
-        setLoadingAnalysis(true);
+        setLoadingAssessment(true);
         generateAssessment(analysisResults, tickerInfo, language, settings)
             .then((result) => {
                 if (!cancelled) setAssessments((prev) => ({ ...prev, [language]: result }));
@@ -64,13 +68,17 @@ const Dashboard = () => {
                 if (!cancelled) setError(t('dashboard.error'));
             })
             .finally(() => {
-                if (!cancelled) setLoadingAnalysis(false);
+                if (!cancelled) setLoadingAssessment(false);
             });
 
-        return () => { cancelled = true; };
-        // Reagujemy wyłącznie na zmianę języka; pozostałe wartości są odczytywane w momencie zmiany
+        // Przerwane żądanie musi zdjąć stan ładowania – inaczej zostałby na stałe (np. szybkie pl → en → pl)
+        return () => {
+            cancelled = true;
+            setLoadingAssessment(false);
+        };
+        // Pozostałe wartości (ustawienia, tickerInfo, istniejące oceny) są odczytywane w momencie uruchomienia
         // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [language]);
+    }, [language, analysisResults, loadingAnalysis]);
 
     // Obsługa eksportu
     const handleExport = async (exportFn) => {
@@ -291,7 +299,7 @@ const Dashboard = () => {
                             )
                         )}
 
-                        {loadingAnalysis && (
+                        {(loadingAnalysis || loadingAssessment) && (
                             <div className="mt-6 p-4 bg-primary-600/20 text-primary-400 rounded-xl text-center animate-pulse border border-primary-500/30 flex items-center justify-center gap-3 shadow-lg backdrop-blur-sm">
                                 <div className="animate-bounce text-xl">🚀</div>
                                 <span className="font-semibold tracking-wide text-sm">{t('dashboard.processing')}</span>
