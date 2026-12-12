@@ -1,10 +1,11 @@
 import { useState } from 'react';
 import { useLanguage } from '../context/LanguageContext';
 import ExplanationList from './ExplanationList';
+import { formatNumber } from '../utils/explanations';
 
 // Tabela wyników analizy z filtrem "tylko anomalie" i wyjaśnieniem, co było nietypowe w danej sesji
 const ResultsTable = ({ rows }) => {
-    const { t } = useLanguage();
+    const { t, language } = useLanguage();
     const [onlyAnomalies, setOnlyAnomalies] = useState(false);
 
     const anomalyCount = rows.filter((row) => row.is_anomaly).length;
@@ -41,8 +42,8 @@ const ResultsTable = ({ rows }) => {
                         {visible.map((row) => (
                             <tr key={row.date} className={`border-b border-neutral-700 hover:bg-neutral-700/50 transition-colors align-top ${row.is_anomaly ? 'bg-red-900/20' : ''}`}>
                                 <td className="py-2 px-4 whitespace-nowrap">{row.date}</td>
-                                <td className="py-2 px-4">{typeof row.close === 'number' ? row.close.toFixed(2) : row.close}</td>
-                                <td className="py-2 px-4">{typeof row.anomaly_score === 'number' ? row.anomaly_score.toFixed(4) : '—'}</td>
+                                <td className="py-2 px-4">{typeof row.close === 'number' ? formatNumber(row.close, 2, language) : row.close}</td>
+                                <td className="py-2 px-4">{typeof row.anomaly_score === 'number' ? formatNumber(row.anomaly_score, 4, language) : '—'}</td>
                                 <td className="py-2 px-4 whitespace-nowrap">
                                     {row.is_anomaly ? (
                                         <span className="text-red-400 font-bold flex items-center gap-1">

@@ -1,6 +1,14 @@
 import { describe, expect, it } from 'vitest';
-import { describeExplanation, formatFeatureValue } from './explanations';
+import { describeExplanation, formatFeatureValue, formatNumber } from './explanations';
 import { translate, translations } from './translations';
+
+describe('formatNumber', () => {
+  it('formatuje liczby zgodnie z językiem interfejsu', () => {
+    expect(formatNumber(187.456, 2, 'pl')).toBe('187,46');
+    expect(formatNumber(187.456, 2, 'en')).toBe('187.46');
+    expect(formatNumber(0.12345, 4, 'pl')).toBe('0,1235');
+  });
+});
 
 describe('formatFeatureValue', () => {
   it('formatuje stopy zwrotu ze znakiem w procentach', () => {

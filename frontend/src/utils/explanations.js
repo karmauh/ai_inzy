@@ -20,8 +20,11 @@ const FEATURE_UNITS = {
   bb_position: 'number2',
 };
 
+export const formatNumber = (value, digits, locale = 'pl') =>
+  value.toLocaleString(locale, { minimumFractionDigits: digits, maximumFractionDigits: digits });
+
 export const formatFeatureValue = (feature, value, locale = 'pl') => {
-  const fmt = (v, digits) => v.toLocaleString(locale, { minimumFractionDigits: digits, maximumFractionDigits: digits });
+  const fmt = (v, digits) => formatNumber(v, digits, locale);
   switch (FEATURE_UNITS[feature]) {
     case 'pctSigned':
       return `${value > 0 ? '+' : ''}${fmt(value * 100, 1)}%`;
