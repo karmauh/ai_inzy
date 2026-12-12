@@ -26,7 +26,7 @@ const ResultsTable = ({ rows }) => {
                 </label>
             </div>
             <p className="text-xs text-neutral-500 mb-4">{t('table.explanationNote')}</p>
-            <div className="overflow-x-auto max-h-[480px] scrollbar-thin scrollbar-thumb-neutral-600">
+            <div className="overflow-x-auto max-h-[480px]">
                 <table className="w-full text-left text-neutral-300">
                     <thead className="bg-neutral-700 sticky top-0 z-10">
                         <tr className="border-b border-neutral-600">

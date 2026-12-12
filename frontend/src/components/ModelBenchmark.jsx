@@ -49,7 +49,7 @@ const DetectionByType = ({ modelsList, t }) => {
         <div className="mt-10">
             <h3 className="text-lg font-bold text-white">{t('benchmark.byType.title')}</h3>
             <p className="text-xs text-neutral-400 mt-1 mb-4 max-w-3xl">{t('benchmark.byType.desc')}</p>
-            <div className="overflow-x-auto scrollbar-thin scrollbar-thumb-neutral-600 rounded-lg">
+            <div className="overflow-x-auto rounded-lg">
                 <table className="w-full text-left text-neutral-300 min-w-max">
                     <thead className="bg-neutral-900">
                         <tr className="border-b border-neutral-700">
@@ -351,7 +351,7 @@ const ModelBenchmark = ({ evaluationData, nRuns, detectionMode, scenario, onScen
                     </ResponsiveContainer>
                 </div>
 
-                <div className="overflow-x-auto scrollbar-thin scrollbar-thumb-neutral-600 rounded-lg">
+                <div className="overflow-x-auto rounded-lg">
                     <table className="w-full text-left text-neutral-300 min-w-max">
                         <thead className="bg-neutral-900 sticky top-0">
                             <tr className="border-b border-neutral-700 select-none">

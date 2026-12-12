@@ -285,7 +285,7 @@ const Dashboard = () => {
                                         )}
                                     </div>
                                     <div className="h-px bg-neutral-600 w-full mb-4" />
-                                    <p className="text-neutral-300 text-sm leading-relaxed max-h-[250px] overflow-y-auto scrollbar-thin scrollbar-thumb-neutral-600 scrollbar-track-transparent pr-3 font-light">
+                                    <p className="text-neutral-300 text-sm leading-relaxed max-h-[250px] overflow-y-auto pr-3 font-light">
                                         {tickerInfo.description}
                                     </p>
                                 </div>
