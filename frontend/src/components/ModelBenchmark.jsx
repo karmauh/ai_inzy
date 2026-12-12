@@ -122,6 +122,7 @@ const ModelBenchmark = ({ evaluationData, nRuns, detectionMode, scenario, onScen
     const [primaryMetric, setPrimaryMetric] = useState('f1_score');
     const [sortConfig, setSortConfig] = useState({ key: 'f1_score', direction: 'desc' });
     const [chartType, setChartType] = useState('bar');
+    const [exportError, setExportError] = useState(false);
 
     if (loading) {
         return (
@@ -197,7 +198,11 @@ const ModelBenchmark = ({ evaluationData, nRuns, detectionMode, scenario, onScen
             // Wykrywalność według typu anomalii (tylko typy obecne w scenariuszu)
             ...Object.fromEntries(Object.entries(m.byType).map(([type, v]) => [t(`benchmark.types.${type}`), formatPercent(v.detection_rate)]))
         }));
-        exportCSV(payload, 'models_benchmark.csv').catch((err) => console.error('Benchmark CSV export failed:', err));
+        setExportError(false);
+        exportCSV(payload, 'models_benchmark.csv').catch((err) => {
+            console.error('Benchmark CSV export failed:', err);
+            setExportError(true);
+        });
     };
 
     const handleSort = (key) => {
@@ -314,6 +319,10 @@ const ModelBenchmark = ({ evaluationData, nRuns, detectionMode, scenario, onScen
                         </button>
                     </div>
                 </header>
+
+                {exportError && (
+                    <p role="alert" className="mb-6 text-sm text-red-400">{t('dashboard.exportError')}</p>
+                )}
 
                 {renderInsights()}
 
