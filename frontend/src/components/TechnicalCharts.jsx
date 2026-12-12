@@ -13,6 +13,24 @@ import {
 } from 'recharts';
 import { useLanguage } from '../context/LanguageContext';
 
+const ChartHelp = ({ text, label }) => (
+  <span className="group absolute top-4 right-4">
+    <button
+      type="button"
+      aria-label={label}
+      className="w-6 h-6 rounded-full bg-neutral-700/40 border border-neutral-500/60 text-neutral-400 text-xs font-bold flex items-center justify-center hover:text-primary-400 hover:border-primary-400 focus:outline-none focus:ring-2 focus:ring-primary-500"
+    >
+      ?
+    </button>
+    <span
+      role="tooltip"
+      className="invisible opacity-0 group-hover:visible group-hover:opacity-100 group-focus-within:visible group-focus-within:opacity-100 transition-opacity absolute right-0 top-8 z-20 w-64 sm:w-72 p-3 rounded-lg bg-neutral-900/75 backdrop-blur-md border border-neutral-500/40 text-neutral-100 text-xs leading-relaxed shadow-xl"
+    >
+      {text}
+    </span>
+  </span>
+);
+
 const TechnicalCharts = ({ data }) => {
   const { t } = useLanguage();
   if (!data || data.length === 0) return null;
@@ -20,8 +38,9 @@ const TechnicalCharts = ({ data }) => {
   return (
     <div className="grid grid-cols-1 md:grid-cols-2 gap-8 mb-8">
       {/* 1. Wykres RSI */}
-      <div className="bg-neutral-800 p-6 rounded-lg shadow-lg">
-        <h3 className="text-lg font-bold mb-4 text-primary-400">RSI (14)</h3>
+      <div className="relative bg-neutral-800 p-6 rounded-lg shadow-lg">
+        <ChartHelp text={t('charts.help.rsi')} label={t('charts.help.label')} />
+        <h3 className="text-lg font-bold mb-4 pr-8 text-primary-400">RSI (14)</h3>
         <div className="h-[250px] w-full">
           <ResponsiveContainer width="100%" height="100%">
             <LineChart data={data}>
@@ -41,8 +60,9 @@ const TechnicalCharts = ({ data }) => {
       </div>
 
       {/* 2. Wykres MACD */}
-      <div className="bg-neutral-800 p-6 rounded-lg shadow-lg">
-        <h3 className="text-lg font-bold mb-4 text-primary-400">MACD (12, 26, 9)</h3>
+      <div className="relative bg-neutral-800 p-6 rounded-lg shadow-lg">
+        <ChartHelp text={t('charts.help.macd')} label={t('charts.help.label')} />
+        <h3 className="text-lg font-bold mb-4 pr-8 text-primary-400">MACD (12, 26, 9)</h3>
         <div className="h-[250px] w-full">
           <ResponsiveContainer width="100%" height="100%">
             <LineChart data={data}>
@@ -63,8 +83,9 @@ const TechnicalCharts = ({ data }) => {
       </div>
 
       {/* 3. Wstęgi Bollingera i EMA */}
-      <div className="bg-neutral-800 p-6 rounded-lg shadow-lg">
-        <h3 className="text-lg font-bold mb-4 text-primary-400">{t('charts.bollingerTitle')}</h3>
+      <div className="relative bg-neutral-800 p-6 rounded-lg shadow-lg">
+        <ChartHelp text={t('charts.help.bollinger')} label={t('charts.help.label')} />
+        <h3 className="text-lg font-bold mb-4 pr-8 text-primary-400">{t('charts.bollingerTitle')}</h3>
         <div className="h-[250px] w-full">
           <ResponsiveContainer width="100%" height="100%">
             <ComposedChart data={data}>
@@ -106,8 +127,9 @@ const TechnicalCharts = ({ data }) => {
       </div>
 
       {/* 4. ATR / Zmienność */}
-      <div className="bg-neutral-800 p-6 rounded-lg shadow-lg">
-        <h3 className="text-lg font-bold mb-4 text-primary-400">{t('charts.volatilityTitle')}</h3>
+      <div className="relative bg-neutral-800 p-6 rounded-lg shadow-lg">
+        <ChartHelp text={t('charts.help.volatility')} label={t('charts.help.label')} />
+        <h3 className="text-lg font-bold mb-4 pr-8 text-primary-400">{t('charts.volatilityTitle')}</h3>
         <div className="h-[250px] w-full">
           <ResponsiveContainer width="100%" height="100%">
             <LineChart data={data}>

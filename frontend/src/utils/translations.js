@@ -153,6 +153,13 @@ export const translations = {
       walk_forwardDesc: "Każda sesja oceniana jest modelem uczonym wyłącznie na wcześniejszych sesjach (douczanie co 10 sesji, przy długich okresach rzadziej), tak jak przy monitorowaniu rynku na bieżąco. Pierwsze 60 sesji służy tylko do nauki modelu i nie jest oceniane."
     },
     charts: {
+      help: {
+        label: "Wyjaśnienie wskaźnika",
+        rsi: "RSI (Relative Strength Index) mierzy siłę i tempo ostatnich zmian ceny w skali od 0 do 100. Wartości powyżej 70 wskazują na wykupienie rynku, a poniżej 30 na jego wyprzedanie.",
+        macd: "MACD to różnica między wykładniczymi średnimi kroczącymi z 12 i 26 sesji. Przecięcie linii MACD z linią sygnału (9-sesyjna średnia MACD) od dołu sugeruje wzrost dynamiki, a od góry jej osłabienie.",
+        bollinger: "Wstęgi Bollingera wyznaczają zakres wokół 20-sesyjnej średniej ceny, oddalony o dwa odchylenia standardowe. Cena przy górnej wstędze oznacza względnie wysoki poziom, przy dolnej względnie niski. EMA to wykładnicze średnie kroczące pokazujące kierunek trendu.",
+        volatility: "ATR (Average True Range) to średni dzienny zakres zmian ceny z 14 sesji, uwzględniający luki między sesjami. Odchylenie standardowe z 20 sesji mierzy rozrzut cen zamknięcia. Wyższe wartości obu miar oznaczają większą zmienność.",
+      },
       priceTitle: "Notowania, anomalie i sygnały",
       indicatorsTitle: "Wskaźniki techniczne",
       closePrice: "Cena zamknięcia",
@@ -376,6 +383,13 @@ export const translations = {
       walk_forwardDesc: "Each session is scored by a model trained only on earlier sessions (retrained every 10 sessions, less often for long periods), just like live market monitoring. The first 60 sessions are used only for training and are not scored."
     },
     charts: {
+      help: {
+        label: "Indicator explanation",
+        rsi: "RSI (Relative Strength Index) measures the strength and pace of recent price changes on a scale from 0 to 100. Values above 70 indicate an overbought market, and values below 30 an oversold one.",
+        macd: "MACD is the difference between the 12- and 26-session exponential moving averages. The MACD line crossing the signal line (9-session average of MACD) from below suggests rising momentum, and from above weakening momentum.",
+        bollinger: "Bollinger Bands mark a range two standard deviations around the 20-session average price. A price near the upper band is relatively high, and near the lower band relatively low. EMAs are exponential moving averages showing the trend direction.",
+        volatility: "ATR (Average True Range) is the average daily price range over 14 sessions, including gaps between sessions. The 20-session standard deviation measures the spread of closing prices. Higher values of both indicate greater volatility.",
+      },
       priceTitle: "Quotes, anomalies and signals",
       indicatorsTitle: "Technical indicators",
       closePrice: "Closing price",
