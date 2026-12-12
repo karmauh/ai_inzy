@@ -11,6 +11,7 @@ const SegmentedControl = ({ options, value, onChange, disabled, label }) => (
                 key={option}
                 onClick={() => onChange(option)}
                 disabled={disabled}
+                aria-pressed={value === option}
                 className={`px-3 py-1.5 text-xs font-bold rounded transition-all disabled:cursor-wait ${value === option ? 'bg-primary-600 text-white shadow' : 'text-neutral-400 hover:text-white'}`}
             >
                 {label(option)}

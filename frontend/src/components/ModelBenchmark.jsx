@@ -29,6 +29,7 @@ const ScenarioSwitch = ({ scenario, onChange, disabled, t }) => (
                         key={s}
                         onClick={() => onChange(s)}
                         disabled={disabled}
+                        aria-pressed={scenario === s}
                         className={`px-3 py-1.5 text-xs font-bold rounded transition-all disabled:cursor-wait ${scenario === s ? 'bg-primary-600 text-white shadow' : 'text-neutral-400 hover:text-white'}`}
                     >
                         {t(`benchmark.scenario.${s}`)}
@@ -305,14 +306,14 @@ const ModelBenchmark = ({ evaluationData, nRuns, detectionMode, scenario, onScen
                     </div>
                     <div className="flex flex-col sm:flex-row items-center gap-3">
                         <div className="flex bg-neutral-900 rounded-lg p-1 border border-neutral-700">
-                            <button onClick={() => setChartType('bar')} className={`px-3 py-1.5 text-xs font-bold rounded transition-all ${chartType === 'bar' ? 'bg-neutral-700 text-white shadow' : 'text-neutral-400 hover:text-white'}`}>{t('benchmark.header.barChart')}</button>
-                            <button onClick={() => setChartType('radar')} className={`px-3 py-1.5 text-xs font-bold rounded transition-all ${chartType === 'radar' ? 'bg-neutral-700 text-white shadow' : 'text-neutral-400 hover:text-white'}`}>{t('benchmark.header.radarChart')}</button>
+                            <button onClick={() => setChartType('bar')} aria-pressed={chartType === 'bar'} className={`px-3 py-1.5 text-xs font-bold rounded transition-all ${chartType === 'bar' ? 'bg-neutral-700 text-white shadow' : 'text-neutral-400 hover:text-white'}`}>{t('benchmark.header.barChart')}</button>
+                            <button onClick={() => setChartType('radar')} aria-pressed={chartType === 'radar'} className={`px-3 py-1.5 text-xs font-bold rounded transition-all ${chartType === 'radar' ? 'bg-neutral-700 text-white shadow' : 'text-neutral-400 hover:text-white'}`}>{t('benchmark.header.radarChart')}</button>
                         </div>
                         <div className="h-6 w-px bg-neutral-700 hidden sm:block"></div>
                         <div className="flex bg-neutral-900 rounded-lg p-1 border border-neutral-700">
-                            <button onClick={() => setPrimaryMetric('f1_score')} className={`px-4 py-1.5 text-xs font-bold rounded transition-all ${primaryMetric === 'f1_score' ? 'bg-primary-600 text-white shadow' : 'text-neutral-400 hover:text-white'}`}>{t('benchmark.header.metricF1')}</button>
-                            <button onClick={() => setPrimaryMetric('precision')} className={`px-4 py-1.5 text-xs font-bold rounded transition-all ${primaryMetric === 'precision' ? 'bg-primary-500 text-white shadow' : 'text-neutral-400 hover:text-white'}`}>{t('benchmark.header.metricPrecision')}</button>
-                            <button onClick={() => setPrimaryMetric('recall')} className={`px-4 py-1.5 text-xs font-bold rounded transition-all ${primaryMetric === 'recall' ? 'bg-primary-400 text-white shadow' : 'text-neutral-400 hover:text-white'}`}>{t('benchmark.header.metricRecall')}</button>
+                            <button onClick={() => setPrimaryMetric('f1_score')} aria-pressed={primaryMetric === 'f1_score'} className={`px-4 py-1.5 text-xs font-bold rounded transition-all ${primaryMetric === 'f1_score' ? 'bg-primary-600 text-white shadow' : 'text-neutral-400 hover:text-white'}`}>{t('benchmark.header.metricF1')}</button>
+                            <button onClick={() => setPrimaryMetric('precision')} aria-pressed={primaryMetric === 'precision'} className={`px-4 py-1.5 text-xs font-bold rounded transition-all ${primaryMetric === 'precision' ? 'bg-primary-500 text-white shadow' : 'text-neutral-400 hover:text-white'}`}>{t('benchmark.header.metricPrecision')}</button>
+                            <button onClick={() => setPrimaryMetric('recall')} aria-pressed={primaryMetric === 'recall'} className={`px-4 py-1.5 text-xs font-bold rounded transition-all ${primaryMetric === 'recall' ? 'bg-primary-400 text-white shadow' : 'text-neutral-400 hover:text-white'}`}>{t('benchmark.header.metricRecall')}</button>
                         </div>
                         <button onClick={handleExportCSV} className="bg-primary-600/20 hover:bg-primary-600/30 text-primary-400 border border-primary-500/30 px-3 py-1.5 rounded-lg text-xs font-bold transition-colors shadow">
                             {t('benchmark.header.csv')}
